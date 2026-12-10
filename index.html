@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منطاد الأهداف</title>
+<meta name="claude:search" content="لعبة تفاعلية متحركة عن صياغة الأهداف الذكية SMART. أداة للمساعد الإداري فيها منطاد هواء ساخن بنفسجي ووردي في سماء وردية فاتحة تتساقط منه خمسة أكياس رمل كلما تحقق معيار، ثم ينطلق مع قصاصات احتفالية. فيها اقتراحات جاهزة تكمل الهدف المكتوب نفسه بإضافة ما ينقصه، ومكتبة أهداف جاهزة حسب المجال، وبطاقة هدف تُحفظ صورة، وقسم لمتابعة الأهداف بمحطات وتواريخ، وفحص ذكي اختياري يشرح كل معيار، وعرض تلقائي مناسب للورش.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: مرح ودافئ، لافتتاحية ورشة
+   IDEA: منطاد هواء ساخن، كل معيار SMART كيس رمل يُرمى ليرتفع الهدف
+   PICTURE: سماء فاتحة، غيوم تسبح، شمس، تلال، منطاد يرتفع وينطلق
+   COLOUR/TYPE: سماء وردية إلى ليلكية، منطاد بنفسجي ووردي، أكياس وردية؛ Cairo
+   LAYOUT: المشهد كبير بالأعلى، ثم الكتابة والفحص الذكي والمعايير */
+:root,:root[data-theme]{color-scheme:light;--bg:#FFFAFD;--card:#FFFFFF;--ink:#3A2E4D;--mut:#6E6380;--pri:#C9B6F0;--pri-ink:#3A2E4D;--acc:#F6B8D3;--line:#F1E8F5;--deep:#7A55B8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Cairo,Tahoma,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:auto;padding:clamp(16px,3vw,36px) 16px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:0;font-weight:800}
+.top p{margin:4px 0 0;color:var(--mut)}
+.tr{display:flex;align-items:center;gap:12px}
+.alt{font-weight:800;color:#8A6BC4;font-size:20px;white-space:nowrap}
+.alt b{font-size:30px}
+.tr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.myb{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--deep);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px -10px #7A55B8}
+.myb svg{width:20px;height:20px}
+.myb b{background:#fff;color:var(--deep);border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;padding:0 6px}
+</style>
+<div class="top">
+<div><h1>منطاد الأهداف</h1><p>أداة المساعد الإداري لصياغة أهداف ذكية: كل معيار يرمي كيس رمل… حتى يطير هدفك.</p></div>
+<div class="tr">
+<button class="myb" id="myBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>أهدافي <b id="myN">0</b></button>
+<div class="alt" aria-live="polite">الارتفاع <b id="altv">0</b> م</div>
+</div>
+</div>
+
+<style>
+.scene{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:8/5;max-height:62vh;width:100%;background:linear-gradient(#FFF0F6,#FBF5FD 50%,#F1ECFB);box-shadow:0 20px 50px -30px #5a3f8a66}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.cloud{animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-260px)}to{transform:translateX(1060px)}}
+#bal{transition:transform 1.3s cubic-bezier(.3,1.4,.5,1)}
+#bal.launch{transition:transform 3.2s cubic-bezier(.5,0,.7,.4)}
+#bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-1.2deg)}}
+.bag{transform-box:fill-box;transform-origin:top center;animation:swing 2.4s ease-in-out infinite}
+.bag:nth-child(2n){animation-delay:-1.2s}
+@keyframes swing{50%{transform:rotate(5deg)}}
+.bag.drop{animation:drop 1.1s cubic-bezier(.5,0,.9,.6) forwards}
+@keyframes drop{to{transform:translateY(240px) rotate(40deg);opacity:0}}
+#flame{transform-box:fill-box;transform-origin:bottom center;animation:flick .18s ease-in-out infinite alternate;transition:scale .6s}
+@keyframes flick{to{transform:scaleY(1.25) scaleX(.85)}}
+.banner{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .6s}
+.banner.on{opacity:1}
+.banner div{background:#FFFEFFee;color:#2E2340;border-radius:22px;padding:18px 28px;text-align:center;box-shadow:0 10px 30px -12px #5a3f8a55;transform:scale(.8);transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.banner.on div{transform:none}
+.banner b{display:block;font-size:clamp(24px,4.5vw,40px);line-height:1.2;color:#8A6BC4}
+.cf{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<div class="scene" id="scene">
+<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="منطاد هواء ساخن تتدلى منه خمسة أكياس رمل تحمل أحرف SMART">
+<defs>
+<radialGradient id="sun"><stop offset="0" stop-color="#FFE3EE"/><stop offset=".55" stop-color="#FFD0E2"/><stop offset="1" stop-color="#FFD0E2" stop-opacity="0"/></radialGradient>
+<g id="cl"><ellipse cx="0" cy="0" rx="46" ry="20" fill="#fff"/><ellipse cx="-26" cy="4" rx="30" ry="15" fill="#fff"/><ellipse cx="30" cy="6" rx="32" ry="14" fill="#fff"/><ellipse cx="4" cy="-12" rx="28" ry="18" fill="#fff"/></g>
+</defs>
+<circle cx="660" cy="96" r="90" fill="url(#sun)"/>
+<circle cx="660" cy="96" r="38" fill="#FFC6DC"/>
+<g class="cloud" style="animation-duration:58s;animation-delay:-20s"><use href="#cl" x="0" y="80" opacity=".9"/></g>
+<g class="cloud" style="animation-duration:74s;animation-delay:-50s"><use href="#cl" x="0" y="170" transform="scale(.7)" opacity=".8"/></g>
+<g class="cloud" style="animation-duration:46s;animation-delay:-8s"><use href="#cl" x="0" y="250" opacity=".75"/></g>
+<path d="M0 430 Q120 380 250 420 T520 410 T800 400 V500 H0Z" fill="#F4EEFB"/>
+<path d="M0 460 Q160 420 330 455 T640 445 T800 450 V500 H0Z" fill="#EADFF8"/>
+<g fill="#DCCDF2"><rect x="96" y="408" width="70" height="40" rx="4"/><path d="M90 410 L131 384 L172 410Z"/><rect x="122" y="424" width="16" height="24" fill="#FFFEFB"/></g>
+<g id="bal"><g id="bob">
+<path d="M400 140C492 140 498 252 442 302L426 330H374L358 302C302 252 308 140 400 140Z" fill="#CDBBF2"/>
+<path d="M400 140C492 140 498 252 442 302L426 330H374L358 302C302 252 308 140 400 140Z" fill="#FBC6DC" transform="translate(400 0) scale(.62 1) translate(-400 0)"/>
+<path d="M400 140C492 140 498 252 442 302L426 330H374L358 302C302 252 308 140 400 140Z" fill="#FFF4F9" transform="translate(400 0) scale(.24 1) translate(-400 0)"/>
+<ellipse cx="368" cy="196" rx="14" ry="34" fill="#fff" opacity=".28"/>
+<rect x="372" y="326" width="56" height="7" rx="3" fill="#B9A3E6"/>
+<path id="flame" d="M400 322c-7-9-2-17 0-24 2 7 7 15 0 24z" fill="#F7A23B"/>
+<g stroke="#7A5233" stroke-width="2"><line x1="376" y1="333" x2="383" y2="350"/><line x1="424" y1="333" x2="417" y2="350"/></g>
+<rect x="380" y="348" width="40" height="28" rx="5" fill="#E3BFA0"/>
+<path d="M380 356H420M380 366H420" stroke="#CFA684" stroke-width="2"/>
+<g id="bags"></g>
+</g></g>
+</svg>
+<div class="banner" id="banner"><div><b>هدفكِ أقلع!</b>تحققت المعايير الخمسة</div></div>
+</div>
+
+<style>
+.panel{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+textarea{width:100%;min-height:104px;font:inherit;font-size:17px;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:14px;padding:12px;resize:vertical}
+textarea:focus,button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.p{background:var(--pri);border-color:var(--pri);color:var(--pri-ink);font-weight:700}
+button.ai{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+button.ai svg{width:18px;height:18px}
+button:disabled{opacity:.6;cursor:wait}
+.chips{display:grid;gap:8px;align-content:start}
+.chead{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;color:var(--mut)}
+.badge{font-size:12px;border-radius:999px;padding:2px 10px;background:#F1ECFB;color:var(--deep)}
+.chip{display:flex;align-items:center;gap:10px;border-radius:14px;padding:8px 12px;border:1.5px solid var(--line);transition:background .4s,border-color .4s}
+.chip .k{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--acc);color:#3A2E4D;direction:ltr;transition:background .4s}
+.chip.on{border-color:var(--pri)}
+.chip.on .k{background:var(--pri)}
+.chip small{display:block;color:var(--mut);font-size:13px;line-height:1.5}
+.chip label{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip input{width:20px;height:20px;accent-color:var(--deep)}
+.next{margin:12px 0 0;font-weight:600;color:#8A6BC4}
+.fix{margin-top:18px;border-radius:22px;padding:18px;background:linear-gradient(135deg,#FFF3F8,#F5F0FD);border:1.5px solid #E6DAF7;display:none}
+.fix.on{display:block;animation:in .5s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.fix h2{margin:0 0 4px;font-size:20px}
+.fix .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:12px}
+.box{background:#fff;border-radius:16px;padding:12px 14px}
+.box small{display:block;font-weight:700;color:var(--mut);font-size:13px}
+.box p{margin:4px 0 0;font-size:17px;line-height:1.8}
+.box.new{border:2px solid var(--pri)}
+mark{background:#FBD5E6;color:inherit;border-radius:6px;padding:0 4px}
+.adds{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:14px}
+.adds span{background:#fff;border:1px solid #E6DAF7;border-radius:999px;padding:2px 12px}
+.err{color:#A23B67;font-weight:600}
+.comp{margin-top:12px;display:grid;gap:12px}
+.comp:empty{display:none}
+.cq{font-weight:700;font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.cq i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--acc);font-size:13px;direction:ltr}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{font-size:14px;background:#F5F0FD;border-color:#E6DAF7;padding:0 14px}
+.opt:hover{background:#EDE4FC}
+.ctip{margin:0;font-size:14px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+@media(max-width:720px){.panel,.fix .row{grid-template-columns:1fr}}
+</style>
+<div class="panel">
+<div class="card">
+<label for="g" style="font-weight:700">اكتبي هدفكِ</label>
+<textarea id="g" placeholder="مثال: تنفيذ 4 برامج من برامج الثقافة المؤسسية"></textarea>
+<div class="btns">
+<button class="ai" id="aiBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>افحصي وصحّحي هدفي</button>
+<button class="p" id="demo">شاهدي العرض</button>
+<button id="weak">مثال ضعيف</button>
+<button id="reset">هدف جديد</button>
+<button id="addBtn">أضيفي لأهدافي</button>
+<button id="cardBtn">احفظي بطاقة هدفي</button>
+</div>
+<p class="next" id="next" aria-live="polite"></p>
+<div class="comp" id="comp"></div>
+</div>
+<div class="card chips">
+<div class="chead"><span>المعايير الخمسة</span><span class="badge" id="mode">فحص سريع</span></div>
+<div class="chips" id="chips"></div>
+</div>
+</div>
+
+<section class="fix" id="fix" aria-live="polite">
+<h2 id="fixTitle">هدفكِ بعد التصحيح</h2>
+<p id="fixSub" style="margin:0;color:var(--mut)"></p>
+<div class="row">
+<div class="box"><small>هدفكِ كما كتبتِه</small><p id="orig"></p></div>
+<div class="box new"><small>نفس هدفكِ بعد إكماله</small><p id="corr"></p></div>
+</div>
+<div class="adds" id="adds"></div>
+<div class="btns"><button class="ai" id="use">اعتمدي التصحيح</button><button id="copy">نسخ الهدف المصحّح</button></div>
+</section>
+
+<style>
+.lib{margin-top:28px}
+.lib h2{margin:0;font-size:clamp(22px,3.4vw,30px);line-height:1.25}
+.lib>p{margin:4px 0 14px;color:var(--mut)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tab{font-size:14px;background:#fff}
+.tab[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:700}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.gc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.gc .d{align-self:flex-start;font-size:12px;font-weight:700;color:#8A3F66;background:#FDE6EF;border-radius:999px;padding:2px 10px}
+.gc p{margin:0;font-size:16px;line-height:1.75;flex:1}
+.gc button{align-self:flex-start;font-size:14px;background:#F5F0FD;border-color:#E6DAF7}
+.modal{position:fixed;inset:0;background:#2e234099;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:22px;padding:16px;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:10px}
+.mbox img{width:100%;border-radius:14px;border:1px solid var(--line)}
+.mbox input{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.mbox small{color:var(--mut);font-size:13px}
+</style>
+<section class="lib" aria-labelledby="libT">
+<h2 id="libT">مكتبة أهداف المساعد الإداري</h2>
+<p>اختاري مجالاً، ثم هدفاً جاهزاً وعدّليه حسب واقع مدرستكِ.</p>
+<div class="tabs" id="tabs"></div>
+<div class="gl" id="gl"></div>
+</section>
+
+<style>
+.mine{margin-top:28px}
+.mine h2{margin:0;font-size:clamp(22px,3.4vw,30px);line-height:1.25}
+.mine>p{margin:4px 0 14px;color:var(--mut)}
+.ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.mg{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.mg>p{margin:0;font-size:16px;line-height:1.75;font-weight:600}
+.bar{height:10px;border-radius:999px;background:#F1ECFB;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#CDBBF2,#F4A9C8);border-radius:999px;transition:width .5s}
+.pct{font-size:13px;color:var(--mut);font-weight:700}
+.stp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.stp label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;flex:1;min-width:140px}
+.stp input[type=checkbox]{width:22px;height:22px;accent-color:var(--deep)}
+.stp input[type=date]{font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:10px;padding:4px 8px;color:var(--ink);background:#fff}
+.stp.done label{color:var(--deep);font-weight:700}
+.mg .btns{margin-top:2px}
+.mg .btns button{font-size:14px;min-height:40px}
+.del.sure{background:#FDE6EF;border-color:#F6B8D3;color:#8A3F66;font-weight:700}
+.empty{background:#fff;border:1.5px dashed #E6DAF7;border-radius:18px;padding:18px;color:var(--mut);text-align:center}
+</style>
+<section class="mine" aria-labelledby="mineT">
+<h2 id="mineT">أهدافي ومتابعتها</h2>
+<p>تابعي كل هدف خلال الفصل: أشّري على المحطة وسجّلي تاريخها. تُحفظ أهدافكِ على جهازكِ فقط.</p>
+<div class="ml" id="ml"></div>
+</section>
+<p class="note" id="note">اكتبي هدفكِ وأكمليه من الاقتراحات، يعمل للجميع بدون أي حساب، وتُحفظ أهدافكِ على جهازكِ. ومن لديها حساب Claude يظهر لها أيضاً زر الفحص الذكي.</p>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
+<div class="mbox">
+<b id="mT" style="font-size:18px">بطاقة هدفي</b>
+<img id="cardImg" alt="بطاقة الهدف الذكي">
+<label for="nm" style="font-weight:700;font-size:14px">اسمكِ على البطاقة (اختياري)</label>
+<input id="nm" placeholder="مثال: نورة محمد">
+<div class="btns" style="margin:0"><button class="ai" id="saveCard">حفظ البطاقة</button><button id="closeM">إغلاق</button></div>
+<small id="mHint">أو اضغطي مطولاً على الصورة واختاري حفظ الصورة.</small>
+</div>
+</div>
+<script>
+{
+const C=[
+ {k:'S',n:'محدد',t:g=>g.split(/\s+/).filter(Boolean).length>=3&&VERB.test(g)&&!VAGUE.test(g),tip:'ابدئي بفعل واضح وحددي ماذا بالضبط.'},
+ {k:'M',n:'قابل للقياس',t:g=>/[0-9٠-٩%٪]|نسبة|عدد|النصف|كامل/.test(g),tip:'أضيفي رقماً أو نسبة تقيسين بها.'},
+ {k:'A',n:'قابل للتحقيق',t:()=>ach,tip:'أكّدي أنكِ تملكين الوقت والصلاحية.',m:1},
+ {k:'R',n:'ذو صلة',t:g=>/(مدرس|طالب|معلم|إدار|حضور|غياب|ولي|أولياء|سجل|فارس|نافس|منص|شواهد|تقرير|ملف|برامج|برنامج|ثقافة|مبادر)/.test(g),tip:'اربطيه بعمل المدرسة أو دوركِ.'},
+ {k:'T',n:'محدد بزمن',t:g=>/(نهاية|خلال|بحلول|قبل|الفصل|أسبوع|شهر|يوم|عام|144|202|١٤٤)/.test(g),tip:'حددي موعداً: بنهاية الفصل؟ خلال شهر؟'}
+];
+const VERB=/(رفع|تحسين|خفض|زيادة|تقليل|إنجاز|أنجز|تطوير|أتمتة|تحويل|تفعيل|إعداد|تدريب|تنفيذ|أنفذ|ترتيب|أرتب|رصد|إدخال|تقديم|أقدم|متابعة|توثيق)/,VAGUE=/(أحسن شغلي|أكون أفضل|أكون منظم)/;
+const FIX={S:{q:'ابدئي بفعل واضح:',o:['تنفيذ','أتمتة','توثيق','رفع','تفعيل'],m:'pre'},M:{q:'كيف ستقيسينه؟',o:['بنسبة إنجاز 100%','بنسبة التزام 90%','وتوثيق الشواهد كاملة'],m:'mid'},A:{q:'هل تملكين الوقت والصلاحية؟',o:['نعم، أملك الوقت والصلاحية'],m:'ach'},R:{q:'اربطيه بعملكِ:',o:['لخدمة الطالبات والمدرسة','ضمن مهامي الإدارية في المدرسة'],m:'mid'},T:{q:'متى ستنجزينه؟',o:['بنهاية الفصل الدراسي الثاني','خلال شهر','قبل نهاية عام 2027'],m:'end'}};
+function comp(r,v){
+ if(ai||!v||r.every(Boolean))return '';
+ return C.map((c,i)=>{if(r[i])return '';const f=FIX[c.k];
+  if(c.k==='S'&&(VAGUE.test(v)||VERB.test(v)))return `<div><p class="cq"><i>S</i>${VAGUE.test(v)?'العبارة عامة: اكتبي ماذا ستفعلين بالضبط.':'وضّحي أكثر: ماذا بالضبط؟'}</p></div>`;
+  return `<div><p class="cq"><i>${c.k}</i>${f.q}</p><div class="opts">${f.o.map((o,j)=>`<button class="opt" data-k="${c.k}" data-j="${j}">${esc(o)}</button>`).join('')}</div></div>`}).join('');
+}
+function addPart(k,j){
+ const f=FIX[k],o=f.o[j];let v=g.value.trim().replace(/[.،]+$/,'');
+ if(f.m==='ach'){ach=true}
+ else if(f.m==='pre'){v=o+' '+v}
+ else if(f.m==='mid'){const m=v.match(/\s(ب?نهاية|خلال|بحلول|قبل)/);v=m?v.slice(0,m.index)+' '+o+v.slice(m.index):v+' '+o}
+ else{v=v+' '+o}
+ g.value=v;stop();clearAi();draw();
+}
+const STRONG='أتمتة تقرير الغياب الشهري للطالبات وخفض وقت إعداده 50% بنهاية الفصل الدراسي الثاني';
+const WEAK='تنفيذ 4 برامج من برامج الثقافة المؤسسية';
+let force=null,lastR=[0,0,0,0,0],ach=false,launched=false,timer=null,prev=[0,0,0,0,0],ai=null,fixData=null,sample=null;
+const $=id=>document.getElementById(id);
+const g=$('g'),bags=$('bags'),bal=$('bal'),scene=$('scene');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const xs=[336,368,400,432,464];
+bags.innerHTML=C.map((c,i)=>`<g class="bag" id="b${i}"><line x1="400" y1="376" x2="${xs[i]}" y2="398" stroke="#7A5233" stroke-width="1.5"/><path d="M${xs[i]-12} 400q12-6 24 0l3 26q-15 6-30 0z" fill="#F6B8D3"/><text x="${xs[i]}" y="420" text-anchor="middle" font-family="Cairo,sans-serif" font-weight="800" font-size="15" fill="#6B4A8E">${c.k}</text></g>`).join('');
+try{g.value=localStorage.getItem('balGoal')||'';ach=localStorage.getItem('balAch')==='1'}catch(e){}
+
+const ctx=()=>{},sDrop=()=>{},sUp=()=>{},sLaunch=()=>{},sFix=()=>{};
+
+function confetti(){
+ const cols=['#CDBBF2','#FBC6DC','#F6B8D3','#FFE0EC','#E2D6FA','#FFD6E7'];
+ for(let i=0;i<70;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'%';d.style.background=cols[i%cols.length];d.style.animationDuration=(2+Math.random()*2.5)+'s';d.style.animationDelay=Math.random()*.8+'s';scene.appendChild(d);setTimeout(()=>d.remove(),5500)}
+}
+function draw(quiet){
+ const v=g.value.trim();
+ const r=force?force:ai?ai.map(x=>x.ok):C.map(c=>c.m?ach:(v?c.t(v):false));
+ const s=r.filter(Boolean).length;
+ r.forEach((ok,i)=>{$('b'+i).classList.toggle('drop',ok);if(ok&&!prev[i]&&!quiet){sDrop(i);sUp(i)}});
+ prev=r.slice();lastR=r.slice();
+ $('altv').textContent=(launched&&s===5?1000:s*150).toLocaleString('ar-SA');
+ $('flame').style.scale=String(1+s*.18);
+ if(s===5&&!launched){launched=true;bal.classList.add('launch');bal.style.transform='translateY(-640px)';$('banner').classList.add('on');confetti();if(!quiet)setTimeout(sLaunch,350);$('altv').textContent=(1000).toLocaleString('ar-SA')}
+ else if(s<5){launched=false;bal.classList.remove('launch');bal.style.transform=`translateY(${-s*30}px)`;$('banner').classList.remove('on')}
+ $('mode').textContent=ai?'فحص ذكي':'فحص سريع';
+ $('chips').innerHTML=C.map((c,i)=>{const why=ai?ai[i].why:(r[i]?'تحقق':c.tip);return `<div class="chip ${r[i]?'on':''}"><span class="k">${c.k}</span><span><b>${c.n}</b><small>${esc(why)}</small></span>${c.m&&!ai?`<label><input type="checkbox" id="ach" ${ach?'checked':''}>أؤكد</label>`:''}</div>`}).join('');
+ const miss=r.findIndex(x=>!x);
+ $('comp').innerHTML=comp(r,v);
+ $('next').textContent=s===5?'ممتاز! هدفكِ ذكي وجاهز.':(ai?'اضغطي «اعتمدي التصحيح» ليكتمل هدفكِ.':(v?'أكملي هدفكِ من الاقتراحات تحت:':ach?'الخطوة التالية: '+C[miss].tip:'اكتبي هدفاً وشاهدي المنطاد يرتفع.'));
+ try{localStorage.setItem('balGoal',g.value);localStorage.setItem('balAch',ach?'1':'0')}catch(e){}
+}
+function stop(){clearInterval(timer);timer=null}
+function clearAi(){ai=null;fixData=null;$('fix').classList.remove('on')}
+g.addEventListener('input',()=>{stop();clearAi();draw()});
+$('chips').addEventListener('change',e=>{if(e.target.id==='ach'){ach=e.target.checked;draw()}});
+$('reset').addEventListener('click',()=>{ctx();stop();clearAi();g.value='';ach=false;draw();g.focus()});
+$('weak').addEventListener('click',()=>{ctx();stop();clearAi();g.value=WEAK;ach=false;draw()});
+$('demo').addEventListener('click',()=>{
+ ctx();stop();clearAi();g.value='';ach=false;draw(true);let i=0;
+ timer=setInterval(()=>{i++;g.value=STRONG.slice(0,i);if(i===Math.floor(STRONG.length*.55))ach=true;draw();if(i>=STRONG.length)stop()},70);
+});
+
+/* الفحص الذكي والتصحيح */
+function markAdds(text,adds){let h=esc(text);(adds||[]).filter(a=>a&&a.length>1).sort((a,b)=>b.length-a.length).forEach(a=>{const e=esc(a);if(h.includes(e))h=h.split(e).join('\u0001'+e+'\u0002')});return h.replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>')}
+async function check(){
+ const v=g.value.trim();
+ if(!v){$('next').textContent='اكتبي هدفكِ أولاً.';g.focus();return}
+ if(!sample)return;
+ ctx();stop();
+ const b=$('aiBtn');b.disabled=true;const old=b.lastChild.textContent;b.lastChild.textContent='جاري الفحص…';
+ const prompt=`أنتِ خبيرة في صياغة الأهداف الذكية SMART للعاملين في المدارس السعودية (مساعدة إدارية، قائدة مدرسة، معلمة).
+هذا هدف كتبته مستخدمة:
+<goal>${v}</goal>
+المطلوب:
+1) قيّمي الهدف على المعايير الخمسة بدقة: S محدد، M قابل للقياس، A قابل للتحقيق، R ذو صلة، T محدد بزمن. لكل معيار: ok (true/false) و why (جملة عربية قصيرة جداً، 12 كلمة كحد أقصى، تشرح السبب بلغة ودودة).
+2) صحّحي **نفس الهدف** الذي كتبته: احتفظي بموضوعه وفعله وأرقامه وكلماته قدر الإمكان، وأكملي فقط ما ينقصه (مؤشر قياس، موعد، تحديد أوضح، ربط بالأثر). ممنوع استبداله بهدف آخر أو بموضوع مختلف أو بأنشطة لم تذكرها. إن كان الهدف ذكياً أصلاً أعيديه كما هو.
+   - إن احتجتِ موعداً لم تذكره، استخدمي موعداً مدرسياً معقولاً مثل «بنهاية الفصل الدراسي الثاني».
+   - إن احتجتِ رقماً لم تذكره، اختاري رقماً معقولاً مرتبطاً بكلامها.
+   - جملة واحدة بالعربية الفصحى، لا تتجاوز 35 كلمة، بلا نقطة في آخرها.
+3) added: قائمة بالعبارات التي أضفتِها حرفياً كما وردت في الهدف المصحّح (كل عبارة نص مقتطع من corrected بالضبط).
+4) summary: جملة واحدة قصيرة تقول ماذا كان ينقص الهدف.
+أعيدي JSON فقط بهذا الشكل:
+{"criteria":[{"k":"S","ok":true,"why":"..."},{"k":"M","ok":false,"why":"..."},{"k":"A","ok":true,"why":"..."},{"k":"R","ok":true,"why":"..."},{"k":"T","ok":false,"why":"..."}],"corrected":"...","added":["..."],"summary":"..."}`;
+ try{
+  const res=await sample.json(prompt,{modelTier:'default'});
+  const cr=Array.isArray(res&&res.criteria)?res.criteria:[];
+  ai=C.map(c=>{const f=cr.find(x=>x&&x.k===c.k)||{};return{ok:!!f.ok,why:String(f.why||'')}});
+  fixData={orig:v,corr:String(res.corrected||v).trim(),adds:Array.isArray(res.added)?res.added.map(String):[],sum:String(res.summary||'')};
+  draw();
+  const same=fixData.corr===v||ai.every(x=>x.ok);
+  $('fixTitle').textContent=same?'هدفكِ ذكي كما هو':'هدفكِ بعد التصحيح';
+  $('fixSub').textContent=fixData.sum;
+  $('orig').textContent=v;
+  $('corr').innerHTML=markAdds(fixData.corr,fixData.adds);
+  $('adds').innerHTML=fixData.adds.length?'<b style="font-size:14px">ما أُضيف:</b>'+fixData.adds.map(a=>`<span>${esc(a)}</span>`).join(''):'';
+  $('use').hidden=same;
+  $('fix').classList.add('on');
+  if(!same)sFix();
+  $('fix').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }catch(e){
+  ai=null;draw(true);
+  $('next').innerHTML='<span class="err">'+(e&&e.code==='rate_limited'?'كثرت المحاولات، جرّبي بعد قليل.':e&&e.code==='not_granted'?'الفحص الذكي غير مفعّل هنا.':'تعذّر الفحص الآن، جرّبي مرة ثانية.')+'</span>';
+ }finally{b.disabled=false;b.lastChild.textContent=old}
+}
+$('aiBtn').addEventListener('click',check);
+$('comp').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)addPart(b.dataset.k,+b.dataset.j)});
+$('use').addEventListener('click',()=>{
+ if(!fixData)return;ctx();
+ g.value=fixData.corr;ach=true;
+ ai=C.map(c=>({ok:true,why:'تحقق بعد التصحيح'}));
+ $('orig').textContent=fixData.orig;$('use').hidden=true;$('fixTitle').textContent='اعتمدتِ الهدف المصحّح';
+ prev=[0,0,0,0,0];launched=false;
+ const fire=()=>{const r=ai.map(x=>x.ok);let k=0;const step=()=>{if(k>=5)return;const cur=ai;ai=cur.map((x,i)=>i<=k?x:{ok:false,why:x.why});draw();ai=cur;k++;if(k<5)setTimeout(step,450);else{draw()}};step()};
+ fire();
+});
+$('copy').addEventListener('click',async()=>{if(!fixData)return;try{await navigator.clipboard.writeText(fixData.corr);$('copy').textContent='تم النسخ'}catch(e){$('copy').textContent='تعذّر النسخ'}setTimeout(()=>$('copy').textContent='نسخ الهدف المصحّح',1500)});
+
+draw(true);
+
+/* مكتبة الأهداف */
+const LIB=[
+ {d:'الحضور والغياب',t:'إدخال غياب الطالبات اليومي في نظام فارس قبل الساعة 9 صباحاً بنسبة التزام 100% طوال الفصل الدراسي الثاني'},
+ {d:'الحضور والغياب',t:'إعداد تقرير الغياب الشهري للطالبات وتسليمه للقائدة خلال أول 3 أيام عمل من كل شهر حتى نهاية العام الدراسي'},
+ {d:'الملفات والشواهد',t:'توثيق شواهد الأنشطة المدرسية في مجلدات Drive خلال 48 ساعة من تنفيذ كل نشاط بنسبة 100% بنهاية الفصل الدراسي الثاني'},
+ {d:'الملفات والشواهد',t:'ترتيب السجلات الإدارية للمدرسة إلكترونياً بنسبة إنجاز 80% قبل نهاية الفصل الدراسي الثاني'},
+ {d:'أولياء الأمور',t:'متابعة طلبات أولياء الأمور في منصة المدرسة والرد عليها خلال يوم عمل واحد بنسبة 95% حتى نهاية الفصل الدراسي الثاني'},
+ {d:'التحول الرقمي',t:'أتمتة تقرير الغياب الشهري وخفض وقت إعداده 50% بنهاية الفصل الدراسي الثاني'},
+ {d:'التحول الرقمي',t:'تحويل 5 نماذج ورقية إلى نماذج إلكترونية للمدرسة خلال الفصل الدراسي الثاني'},
+ {d:'التطوير المهني',t:'إنجاز دورتين تدريبيتين (16 ساعة) في الأتمتة لتطوير عملي الإداري قبل نهاية مارس 2027'},
+ {d:'التطوير المهني',t:'تقديم ورشة تدريبية لزميلاتي الإداريات حول مهارة رقمية بحضور 10 مشاركات قبل نهاية العام الدراسي'},
+ {d:'التنظيم ودعم القيادة',t:'إعداد محاضر اجتماعات المدرسة ورفعها للقائدة خلال 24 ساعة من كل اجتماع بنسبة 100% طوال الفصل الدراسي الثاني'}
+];
+let dom='الكل';
+function lib(){
+ const ds=['الكل',...new Set(LIB.map(x=>x.d))];
+ $('tabs').innerHTML=ds.map(d=>`<button class="tab" data-d="${esc(d)}" aria-pressed="${d===dom}">${esc(d)}</button>`).join('');
+ $('gl').innerHTML=LIB.map((x,i)=>({...x,i})).filter(x=>dom==='الكل'||x.d===dom).map(x=>`<div class="gc"><span class="d">${esc(x.d)}</span><p>${esc(x.t)}</p><button data-i="${x.i}">استخدمي هذا الهدف</button></div>`).join('');
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){dom=b.dataset.d;lib()}});
+$('gl').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;
+ stop();clearAi();g.value=LIB[+b.dataset.i].t;ach=true;prev=[0,0,0,0,0];launched=false;
+ const full=C.map(c=>c.m?ach:c.t(g.value));let k=0;
+ $('scene').scrollIntoView({behavior:'smooth',block:'start'});
+ const step=()=>{force=full.map((v,i)=>i<=k&&v);draw();k++;if(k<5)setTimeout(step,420);else{force=null;draw()}};setTimeout(step,500)});
+lib();
+
+/* بطاقة الهدف */
+let dl=null,cardCanvas=null;
+const ENV=new Path2D('M400 140C492 140 498 252 442 302L426 330H374L358 302C302 252 308 140 400 140Z');
+function wrapT(x,t,w){const ws=t.split(/\s+/);const out=[];let l='';for(const p of ws){const tt=l?l+' '+p:p;if(x.measureText(tt).width>w&&l){out.push(l);l=p}else l=tt}if(l)out.push(l);return out}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+async function makeCard(steps){
+ try{await Promise.all([document.fonts.load('800 60px Cairo'),document.fonts.load('600 40px Cairo'),document.fonts.load('400 30px Cairo')])}catch(e){}
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ let gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#FFEFF6');gr.addColorStop(.5,'#F8F2FD');gr.addColorStop(1,'#EDE6FA');x.fillStyle=gr;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(251,198,220,.45)';x.beginPath();x.arc(980,120,170,0,7);x.fill();x.fillStyle='rgba(205,187,242,.4)';x.beginPath();x.arc(60,1250,220,0,7);x.fill();
+ x.save();x.translate(-190,-30);x.scale(.8,.8);x.fillStyle='#CDBBF2';x.fill(ENV);x.save();x.translate(400,0);x.scale(.62,1);x.translate(-400,0);x.fillStyle='#FBC6DC';x.fill(ENV);x.restore();x.save();x.translate(400,0);x.scale(.24,1);x.translate(-400,0);x.fillStyle='#FFF4F9';x.fill(ENV);x.restore();x.strokeStyle='#B08660';x.lineWidth=2.5;x.beginPath();x.moveTo(376,333);x.lineTo(383,350);x.moveTo(424,333);x.lineTo(417,350);x.stroke();x.fillStyle='#E3BFA0';rr(x,380,348,40,28,5);x.fill();x.restore();
+ x.direction='rtl';x.textAlign='right';x.textBaseline='alphabetic';
+ x.fillStyle='#8A6BC4';x.font='700 32px Cairo, Tahoma';x.fillText('منطاد الأهداف',W-90,150);
+ x.fillStyle='#3A2E4D';x.font='800 84px Cairo, Tahoma';x.fillText('هدفي الذكي',W-90,250);
+ const goal=g.value.trim()||'اكتبي هدفكِ أولاً';
+ let fs=48,lines;do{x.font=`600 ${fs}px Cairo, Tahoma`;lines=wrapT(x,goal,800);if(lines.length<=6)break;fs-=4}while(fs>30);
+ const lh=fs*1.65,bh=Math.max(300,lines.length*lh+90);x.fillStyle='rgba(255,255,255,.92)';rr(x,90,310,W-180,bh,40);x.fill();
+ x.fillStyle='#3A2E4D';lines.forEach((l,i)=>x.fillText(l,W-140,310+60+fs*.9+i*lh));
+ const yS=310+bh+75,labs=['محدد','يُقاس','يتحقق','ذو صلة','بزمن'],K='SMART';
+ x.textAlign='center';x.direction='ltr';
+ for(let i=0;i<5;i++){const cx=W/2+(i-2)*170,ok=lastR[i];x.fillStyle=ok?(i%2?'#FBC6DC':'#CDBBF2'):'#ECE7F2';x.beginPath();x.arc(cx,yS,62,0,7);x.fill();x.fillStyle=ok?'#3A2E4D':'#9A90A8';x.font='800 54px Cairo, Tahoma';x.fillText(K[i],cx,yS+18);x.font='700 26px Cairo, Tahoma';x.direction='rtl';x.fillText(labs[i],cx,yS+112);x.direction='ltr'}
+ x.direction='rtl';x.textAlign='right';x.font='600 30px Cairo, Tahoma';x.fillStyle='#625775';
+ let yI=yS+175;const nm=$('nm').value.trim();
+ if(nm){x.fillText('صاحبة الهدف: '+nm,W-90,yI);yI+=52}
+ let dt='';try{dt=new Date().toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'})}catch(e){dt=new Date().toLocaleDateString('ar')}
+ x.fillText('التاريخ: '+dt,W-90,yI);
+ const yB=yI+40,bH=H-120-yB;if(bH>200){x.fillStyle='rgba(255,255,255,.7)';rr(x,90,yB,W-180,bH,32);x.fill();x.fillStyle='#7A55B8';x.font='800 32px Cairo, Tahoma';x.fillText('محطات المتابعة',W-130,yB+62);x.font='600 28px Cairo, Tahoma';x.fillStyle='#625775';const st=['المراجعة الأولى','المراجعة الثانية','تم الإنجاز'];const gap=Math.min(66,(bH-105)/2.4);st.forEach((t,i)=>{const y=yB+120+i*gap;x.strokeStyle='#B9A3E6';x.lineWidth=3;rr(x,W-162,y-26,30,30,7);x.stroke();const sd=steps&&steps[i];if(sd&&sd.done){x.save();x.strokeStyle='#7A55B8';x.lineWidth=5;x.beginPath();x.moveTo(W-156,y-11);x.lineTo(W-148,y-3);x.lineTo(W-136,y-20);x.stroke();x.restore()}if(sd&&sd.date){x.save();x.font='600 26px Cairo, Tahoma';x.fillStyle='#7A55B8';x.textAlign='center';x.fillText(sd.date,(140+W-430)/2,y-4);x.restore()}x.fillText(t+':',W-180,y);x.strokeStyle='#D9CDEE';x.lineWidth=2;x.beginPath();x.moveTo(140,y+6);x.lineTo(W-430,y+6);x.stroke()})}
+ x.textAlign='center';x.font='500 24px Cairo, Tahoma';x.fillStyle='#7A6E8C';x.fillText('منطاد الأهداف · فكرة وتصميم: المساعدة الإدارية مليحة الغامدي',W/2,H-60);
+ return c;
+}
+let cardSteps=null;
+async function openCard(steps){cardSteps=steps||null;if(!g.value.trim()){$('next').textContent='اكتبي هدفكِ أولاً، ثم احفظي بطاقته.';g.focus();return}cardCanvas=await makeCard(cardSteps);$('cardImg').src=cardCanvas.toDataURL('image/png');$('saveCard').hidden=!dl&&!!window.claude;$('modal').classList.add('on')}
+$('cardBtn').addEventListener('click',()=>openCard(null));
+$('nm').addEventListener('input',async()=>{cardCanvas=await makeCard(cardSteps);$('cardImg').src=cardCanvas.toDataURL('image/png')});
+$('closeM').addEventListener('click',()=>$('modal').classList.remove('on'));
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('on')});
+$('saveCard').addEventListener('click',()=>{if(!cardCanvas)return;if(!dl){const a=document.createElement('a');a.href=cardCanvas.toDataURL('image/png');a.download='بطاقة هدفي.png';document.body.appendChild(a);a.click();a.remove();return}cardCanvas.toBlob(async b=>{try{await dl.save({filename:'بطاقة هدفي.png',data:b});$('mHint').textContent='تم حفظ البطاقة.'}catch(e){$('mHint').textContent='لم يتم الحفظ، اضغطي مطولاً على الصورة واحفظيها.'}},'image/png')});
+
+/* أهدافي ومتابعتها */
+const SN=['المراجعة الأولى','المراجعة الثانية','تم الإنجاز'];
+let mine=[],pendingDel=null;
+try{mine=JSON.parse(localStorage.getItem('balGoals')||'[]');if(!Array.isArray(mine))mine=[]}catch(e){mine=[]}
+const saveMine=()=>{try{localStorage.setItem('balGoals',JSON.stringify(mine))}catch(e){}};
+function renderMine(){
+ $('myN').textContent=mine.length;
+ if(!mine.length){$('ml').innerHTML='<div class="empty">ما أضفتِ أهدافاً بعد. اكتبي هدفاً ذكياً أو اختاريه من المكتبة، ثم اضغطي «أضيفي لأهدافي».</div>';return}
+ $('ml').innerHTML=mine.map(m=>{const d=m.steps.filter(x=>x.done).length,pc=Math.round(d/3*100);return `<div class="mg" data-id="${esc(m.id)}">
+<p>${esc(m.t)}</p>
+<div><div class="bar"><i style="width:${pc}%"></i></div><span class="pct">${pc===100?'تحقق الهدف':'التقدّم '+pc+'%'}</span></div>
+${m.steps.map((st,i)=>`<div class="stp ${st.done?'done':''}"><label><input type="checkbox" data-s="${i}" ${st.done?'checked':''}>${SN[i]}</label><input type="date" aria-label="تاريخ ${SN[i]}" data-dt="${i}" value="${esc(st.date||'')}"></div>`).join('')}
+<div class="btns"><button data-act="card">بطاقة الهدف</button><button data-act="edit">تعديل</button><button class="del ${pendingDel===m.id?'sure':''}" data-act="del">${pendingDel===m.id?'تأكيد الحذف':'حذف'}</button></div>
+</div>`}).join('');
+}
+$('addBtn').addEventListener('click',()=>{
+ const v=g.value.trim();
+ if(!v){$('next').textContent='اكتبي هدفكِ أولاً.';g.focus();return}
+ if(lastR.filter(Boolean).length<5){$('next').textContent='أكملي المعايير الخمسة أولاً، ثم أضيفي الهدف لأهدافكِ.';return}
+ if(mine.some(m=>m.t===v)){$('next').textContent='هذا الهدف موجود في أهدافكِ.';$('mineT').scrollIntoView({behavior:'smooth'});return}
+ mine.unshift({id:String(Date.now()),t:v,at:new Date().toISOString(),steps:SN.map(()=>({done:false,date:''}))});
+ saveMine();renderMine();$('next').textContent='أُضيف الهدف إلى «أهدافي ومتابعتها».';$('mineT').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('ml').addEventListener('change',e=>{const c=e.target.closest('.mg');if(!c)return;const m=mine.find(x=>x.id===c.dataset.id);if(!m)return;
+ if(e.target.dataset.s!=null){const st=m.steps[+e.target.dataset.s];st.done=e.target.checked;if(st.done&&!st.date){const n=new Date();st.date=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}}
+ if(e.target.dataset.dt!=null){m.steps[+e.target.dataset.dt].date=e.target.value}
+ saveMine();renderMine();
+ if(m.steps.every(x=>x.done)&&e.target.dataset.s==='2'){confetti()}
+});
+$('ml').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const c=b.closest('.mg');const m=mine.find(x=>x.id===c.dataset.id);if(!m)return;
+ const a=b.dataset.act;
+ if(a==='del'){if(pendingDel===m.id){mine=mine.filter(x=>x!==m);pendingDel=null;saveMine()}else{pendingDel=m.id;setTimeout(()=>{if(pendingDel===m.id){pendingDel=null;renderMine()}},4000)}renderMine();return}
+ pendingDel=null;stop();clearAi();g.value=m.t;ach=true;draw(true);
+ if(a==='card'){openCard(m.steps)}else{$('scene').scrollIntoView({behavior:'smooth',block:'start'});g.focus()}
+});
+$('myBtn').addEventListener('click',()=>$('mineT').scrollIntoView({behavior:'smooth',block:'start'}));
+renderMine();
+(async()=>{try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){dl=null}})();
+(async()=>{try{sample=window.claude?await window.claude.use('sample'):null}catch(e){sample=null}
+ if(sample){$('aiBtn').hidden=false}else{$('note').textContent='اكتبي هدفكِ وأكمليه من الاقتراحات؛ الفحص تقريبي يعتمد على كلمات مفتاحية.'}})();
+}
+</script>
+</body>
+</html>
