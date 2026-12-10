@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>منطاد الأهداف</title>
 <meta name="claude:search" content="لعبة تفاعلية متحركة عن صياغة الأهداف الذكية SMART. أداة للمساعد الإداري فيها منطاد هواء ساخن بنفسجي ووردي في سماء وردية فاتحة تتساقط منه خمسة أكياس رمل كلما تحقق معيار، ثم ينطلق مع قصاصات احتفالية. فيها اقتراحات جاهزة تكمل الهدف المكتوب نفسه بإضافة ما ينقصه، ومكتبة أهداف جاهزة حسب المجال، وبطاقة هدف تُحفظ صورة، وقسم لمتابعة الأهداف بمحطات وتواريخ، وفحص ذكي اختياري يشرح كل معيار، وعرض تلقائي مناسب للورش.">
+<meta name="description" content="أداة المساعد الإداري لصياغة أهداف ذكية SMART وإكمالها ومتابعتها خلال الفصل الدراسي.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="منطاد الأهداف | أداة المساعد الإداري">
+<meta property="og:description" content="اكتبي هدفكِ وأكمليه لين يطير المنطاد، ثم احفظي بطاقته وتابعيه خلال الفصل.">
+<meta property="og:image" content="https://meme-smart-goals.github.io/goal-balloon/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://meme-smart-goals.github.io/goal-balloon/">
+<meta property="og:locale" content="ar_SA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://meme-smart-goals.github.io/goal-balloon/og.png">
+<meta name="theme-color" content="#F6EFFC">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: مرح ودافئ، لافتتاحية ورشة
@@ -43,6 +56,21 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:0;font-weight:800}
 </div>
 </div>
 
+
+<style>
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px;padding:0;list-style:none;counter-reset:h}
+.how li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.5;font-weight:600}
+.how li::before{counter-increment:h;content:counter(h);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:var(--pri-ink);font-weight:800}
+@media(max-width:600px){.how{grid-template-columns:1fr;gap:6px}.how li{padding:8px 12px}}
+.foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);text-align:center;color:var(--mut);font-size:14px;line-height:1.8}
+.foot b{color:var(--deep)}
+.rate{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--deep);color:#fff;font-weight:700;text-decoration:none;margin-bottom:10px}
+</style>
+<ol class="how" aria-label="طريقة الاستخدام">
+<li>اكتبي هدفكِ أو اختاريه من المكتبة</li>
+<li>أكمليه بالاقتراحات لين يطير المنطاد</li>
+<li>أضيفيه لأهدافكِ واحفظي بطاقته وتابعيه</li>
+</ol>
 <style>
 .scene{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:8/5;max-height:62vh;width:100%;background:linear-gradient(#FFF0F6,#FBF5FD 50%,#F1ECFB);box-shadow:0 20px 50px -30px #5a3f8a66}
 .scene svg{position:absolute;inset:0;width:100%;height:100%}
@@ -227,6 +255,11 @@ mark{background:#FBD5E6;color:inherit;border-radius:6px;padding:0 4px}
 <div class="ml" id="ml"></div>
 </section>
 <p class="note" id="note">اكتبي هدفكِ وأكمليه من الاقتراحات، يعمل للجميع بدون أي حساب، وتُحفظ أهدافكِ على جهازكِ. ومن لديها حساب Claude يظهر لها أيضاً زر الفحص الذكي.</p>
+<footer class="foot">
+<a class="rate" id="rate" href="#" target="_blank" rel="noopener" hidden>قيّمي الأداة</a>
+<div><b>منطاد الأهداف</b> · ابتكار تربوي لدعم المساعد الإداري في صياغة الأهداف الذكية</div>
+<div>فكرة وتصميم: المساعدة الإدارية مليحة الغامدي</div>
+</footer>
 </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
@@ -365,6 +398,9 @@ $('copy').addEventListener('click',async()=>{if(!fixData)return;try{await naviga
 
 draw(true);
 
+/* رابط الاستبانة: ضعي الرابط هنا ليظهر زر «قيّمي الأداة» */
+const SURVEY='';
+if(/^https:\/\//.test(SURVEY)){$('rate').href=SURVEY;$('rate').hidden=false}
 /* مكتبة الأهداف */
 const LIB=[
  {d:'الحضور والغياب',t:'إدخال غياب الطالبات اليومي في نظام فارس قبل الساعة 9 صباحاً بنسبة التزام 100% طوال الفصل الدراسي الثاني'},
